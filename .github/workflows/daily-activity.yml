@@ -1,0 +1,29 @@
+name: Daily activity
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 08:00 UTC = 10:00 Beirut in winter, 11:00 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Append today's line and push
+        run: |
+          git config user.name "Zein0"
+          git config user.email "83912944+Zein0@users.noreply.github.com"
+          echo "$(date -u '+%Y-%m-%d %H:%M:%S') UTC — daily update" >> activity.log
+          git add activity.log
+          git commit -m "chore: daily activity $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main
